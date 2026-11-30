@@ -1,0 +1,55 @@
+cabal-version:      2.4
+name:               control-claude
+version:            0.1.0.0
+synopsis:           Ask Claude questions from Haskell via the Anthropic Messages API
+description:
+  @control-claude@ sends prompts to Claude through the Anthropic Messages API
+  (@POST https:\/\/api.anthropic.com\/v1\/messages@) and returns the reply.
+  .
+  > import Control.Claude
+  > main = putStrLn (claude "Name a Haskell typeclass.")
+  .
+  Start with "Control.Claude". The other modules are placeholders for upcoming
+  releases (JSON types, a lower-level client, and tool use).
+category:           Network, AI
+license:            NONE
+build-type:         Simple
+extra-doc-files:    README.md
+tested-with:        GHC ==9.6.*
+
+common shared
+  default-language: GHC2021
+  ghc-options:      -Wall
+  build-depends:    base >=4.18 && <5
+
+library
+  import:           shared
+  hs-source-dirs:   src
+  -- Embed documentation in the interface files so GHCi's :doc works for
+  -- users who install with `cabal install --lib`.
+  ghc-options:      -haddock
+  exposed-modules:
+    Control.Claude
+    Control.Claude.Client
+    Control.Claude.Tools
+    Control.Claude.Types
+  build-depends:
+    , aeson            >=2.1  && <2.3
+    , bytestring       >=0.11 && <0.13
+    , http-client      >=0.7  && <0.8
+    , http-client-tls  >=0.3  && <0.4
+    , http-types       >=0.12 && <0.13
+    , mtl              >=2.3  && <2.4
+    , text             >=2.0  && <2.2
+    , transformers     >=0.6  && <0.7
+
+test-suite control-claude-test
+  import:           shared
+  type:             exitcode-stdio-1.0
+  hs-source-dirs:   test
+  main-is:          Main.hs
+  ghc-options:      -threaded -rtsopts -with-rtsopts=-N
+  build-depends:
+    , control-claude
+    , tasty        >=1.4  && <1.6
+    , tasty-hunit  >=0.10 && <0.11
