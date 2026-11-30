@@ -14,6 +14,7 @@ main = putStrLn (claude "Name a Haskell typeclass.")
 you the reply as a `String`.
 
 - [Installation](#installation)
+- [Check that it works](#check-that-it-works)
 - [API keys](#api-keys)
 - [Usage](#usage)
 - [Errors](#errors)
@@ -32,8 +33,27 @@ way to get both is [GHCup](https://www.haskell.org/ghcup/). On Debian/Ubuntu,
 
 > **Windows on ARM (Snapdragon):** GHC has no native Windows-on-ARM build.
 > Use WSL (Debian or Ubuntu) and follow the Linux instructions inside it.
+> Clone the repository into your Linux home directory (`~`), not under
+> `/mnt/c/...`: building on the Windows drive is slow and, on some WSL
+> versions, unreliable. Run `wsl --update` first if you haven't recently.
 
-### Option A: install system-wide
+There are three ways to use the library. If you just want to try it, use
+Option A.
+
+### Option A: try it without installing (`cabal repl`)
+
+```bash
+git clone https://github.com/RadinKhalaj/HaskellControlClaude.git
+cd HaskellControlClaude
+cabal update
+cabal repl
+```
+
+The first run downloads and builds the dependencies, which takes a few
+minutes. You then get a `ghci>` prompt with `Control.Claude` loaded. Nothing
+is installed outside the repository folder.
+
+### Option B: install system-wide
 
 After this, plain `ghc` and `ghci` can `import Control.Claude` from any
 directory, no project needed.
@@ -64,7 +84,7 @@ version, so if you upgrade GHC, run the install again.
 cabal install --lib . --force-reinstalls
 ```
 
-### Option B: use it in a cabal project
+### Option C: use it in a cabal project
 
 Add `control-claude` to your package's `build-depends`:
 
@@ -84,6 +104,37 @@ source-repository-package
   -- replace with a commit hash from this repository
   tag: <commit-sha>
 ```
+
+---
+
+## Check that it works
+
+You can check the whole path to the API (network, TLS, request, error
+handling) **without a key and without spending anything**, by sending a fake
+key. In `ghci` (from Option A or B):
+
+```console
+ghci> import Control.Claude
+ghci> claudeWithKeyIO "sk-ant-fake" "hi"
+Left (ApiError 401 "authentication_error" "invalid x-api-key")
+```
+
+That `401` means everything works: the request reached Anthropic, and the
+only thing missing is a real key. If you see something else:
+
+| You see                    | Meaning                                            |
+|----------------------------|----------------------------------------------------|
+| `Left (HttpError ...)`     | No connection to `api.anthropic.com`: check your network, proxy or firewall. |
+| `Could not find module`    | The package isn't installed; see [Troubleshooting](#troubleshooting). |
+
+Then, with a real key set (see the next section), ask a real question:
+
+```console
+ghci> claudeIO "Name a Haskell typeclass." >>= either print putStrLn
+Functor
+```
+
+(Claude's exact wording will vary.)
 
 ---
 
@@ -281,6 +332,8 @@ The IO functions return errors as `Left`. `claude` and `claudeWithKey` throw
 them; catch with `Control.Exception.try`:
 
 ```haskell
+{-# LANGUAGE ScopedTypeVariables #-}
+
 import Control.Claude
 import Control.Exception (evaluate, try)
 
@@ -343,6 +396,20 @@ trailing spaces or newlines if you read it from a file.
 **`cabal install --lib` says the package already exists**
 Add `--force-reinstalls`.
 
+**`cabal update` says `Local file corrupted` or `short tar trailer`**
+cabal's downloaded package list is damaged. Delete it and download again:
+
+```bash
+rm -rf ~/.cache/cabal/packages/hackage.haskell.org
+cabal update
+```
+
+**WSL: the build stops partway, WSL restarts, or files show up empty**
+This is a WSL problem, not a problem with this library. From PowerShell, run
+`wsl --shutdown` and then `wsl --update`. Make sure the repository is in your
+Linux home directory (`~`), not under `/mnt/c/...`. If it still happens,
+restart Windows.
+
 ---
 
 ## Limitations
@@ -365,10 +432,18 @@ The modules `Control.Claude.Types`, `Control.Claude.Client` and
 ```bash
 cabal build all     # build library and tests, -Wall clean
 cabal test          # run the test suite (no network or API key needed)
+cabal repl          # GHCi with your working copy loaded; :r reloads changes
 cabal haddock       # build HTML docs
 ```
 
-To try your local changes in a plain `ghci`, reinstall:
+`cabal test` only checks behaviour that needs no network, such as rejecting
+an empty key. It does **not** contact the API, so a passing test suite doesn't
+show that requests work. For that, use the fake-key check in
+[Check that it works](#check-that-it-works).
+
+Tested with GHC 9.6.6 and cabal-install 3.10.3 on Debian (WSL, aarch64).
+
+To try your local changes in a plain `ghci` outside the repository, reinstall:
 
 ```bash
 cabal install --lib . --force-reinstalls
