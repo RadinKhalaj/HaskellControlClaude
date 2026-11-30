@@ -22,6 +22,7 @@ you the reply as a `String`.
 - [Troubleshooting](#troubleshooting)
 - [Limitations](#limitations)
 - [Development](#development)
+- [License](#license)
 
 ---
 
@@ -422,9 +423,6 @@ This is version 0.1:
 - No streaming; you get the reply when it's complete.
 - No tool use yet.
 
-The modules `Control.Claude.Types`, `Control.Claude.Client` and
-`Control.Claude.Tools` exist but are empty placeholders for these features.
-
 ---
 
 ## Development
@@ -448,3 +446,9 @@ To try your local changes in a plain `ghci` outside the repository, reinstall:
 ```bash
 cabal install --lib . --force-reinstalls
 ```
+
+---
+
+## License
+
+MIT. See [LICENSE](LICENSE).

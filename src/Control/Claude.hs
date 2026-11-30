@@ -354,7 +354,7 @@ globalEnv = unsafePerformIO $ do
 {-# NOINLINE globalEnv #-}
 
 ------------------------------------------------------------------------------
--- Wire format (minimal; Control.Claude.Types will replace this)
+-- Wire format (minimal: only the fields this module needs)
 
 data Block = TextBlock Text | OtherBlock
 

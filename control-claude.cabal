@@ -9,13 +9,23 @@ description:
   > import Control.Claude
   > main = putStrLn (claude "Name a Haskell typeclass.")
   .
-  Start with "Control.Claude". The other modules are placeholders for upcoming
-  releases (JSON types, a lower-level client, and tool use).
+  Start with "Control.Claude". See the README for installation, API keys and
+  error handling.
 category:           Network, AI
-license:            NONE
+license:            MIT
+license-file:       LICENSE
+author:             Radin Khalaj
+maintainer:         radikhalaj@gmail.com
+copyright:          2026 Radin Khalaj
+homepage:           https://github.com/RadinKhalaj/HaskellControlClaude
+bug-reports:        https://github.com/RadinKhalaj/HaskellControlClaude/issues
 build-type:         Simple
 extra-doc-files:    README.md
 tested-with:        GHC ==9.6.*
+
+source-repository head
+  type:     git
+  location: https://github.com/RadinKhalaj/HaskellControlClaude.git
 
 common shared
   default-language: GHC2021
@@ -30,18 +40,13 @@ library
   ghc-options:      -haddock
   exposed-modules:
     Control.Claude
-    Control.Claude.Client
-    Control.Claude.Tools
-    Control.Claude.Types
   build-depends:
     , aeson            >=2.1  && <2.3
     , bytestring       >=0.11 && <0.13
     , http-client      >=0.7  && <0.8
     , http-client-tls  >=0.3  && <0.4
     , http-types       >=0.12 && <0.13
-    , mtl              >=2.3  && <2.4
     , text             >=2.0  && <2.2
-    , transformers     >=0.6  && <0.7
 
 test-suite control-claude-test
   import:           shared
